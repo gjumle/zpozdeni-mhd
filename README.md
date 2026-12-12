@@ -9,6 +9,7 @@ archivů poloh vozidel od KORDIS JMK z otevřených dat města Brna.
   na [data.brno.cz](https://data.brno.cz). Obsahuje vždy jen posledních 7 dní, proto se ukládá průběžně.
 - **Číselníky (linky, zastávky):** [jízdní řád IDS JMK ve formátu GTFS](https://data.brno.cz/datasets/379d2e9a7907460c8ca7fda1f3e84328/about)
   ([zdroj KORDIS](https://kordis-jmk.cz/gtfs/gtfs.zip))
+- **Vizualizace „Kde a kdy MHD nabírá zpoždění“:** https://gjumle.github.io/zpozdeni_mhd/vizualizace.html
 - **Web s daty ke stažení a kontrolami:** https://gjumle.github.io/zpozdeni_mhd/
 - **Denní data (Parquet):** [releases](https://github.com/gjumle/zpozdeni_mhd/releases) `data-RRRR-MM`
 - **Sbírá se od:** 4. 12. 2026, denně automaticky (GitHub Actions)
@@ -21,23 +22,27 @@ archivů poloh vozidel od KORDIS JMK z otevřených dat města Brna.
 
 ## Datové sady
 
-V repozitáři jsou souhrny (malé CSV) a denní agregace. Denní data jsou velká (asi 15 MB surových
-a 3,5 MB průjezdů za den), proto nejsou v gitu, ale jako přílohy měsíčních
-[releasů](https://github.com/gjumle/zpozdeni_mhd/releases) `data-RRRR-MM`.
+V repozitáři jsou denní agregace (`agregace/`, asi 250 kB za den). Souhrnná CSV (`vystup/`) se z nich
+sestavují při každém nasazení webu a stahují se [z webu](https://gjumle.github.io/zpozdeni_mhd/) (v gitu nejsou,
+protože se každý den mění celá). Denní data jsou velká (asi 15 MB surových a 3,5 MB průjezdů za den),
+proto jsou jako přílohy měsíčních [releasů](https://github.com/gjumle/zpozdeni_mhd/releases) `data-RRRR-MM`.
 
 | Soubor | Co obsahuje | Jeden řádek | Klíč |
 |---|---|---|---|
 | [`vystup/souhrn.md`](vystup/souhrn.md) | čitelný přehled: typy vozidel, hodiny, nejvíc a nejmíň zpožděné linky | – | – |
-| [`vystup/zpozdeni_linky.csv`](vystup/zpozdeni_linky.csv) | linky za celé sledované období | typ vozidla × linka | `typ_vozidla` + `linka` |
-| [`vystup/zpozdeni_linky_dny.csv`](vystup/zpozdeni_linky_dny.csv) | linky po dnech | den × typ vozidla × linka | `datum` + `typ_vozidla` + `linka` |
-| [`vystup/zpozdeni_linky_hodiny.csv`](vystup/zpozdeni_linky_hodiny.csv) | linky podle hodiny a typu dne | typ vozidla × linka × typ dne × hodina | `typ_vozidla` + `linka` + `typ_dne` + `hodina` |
-| [`vystup/zpozdeni_typy_hodiny.csv`](vystup/zpozdeni_typy_hodiny.csv) | typy vozidel podle hodiny a typu dne | typ vozidla × typ dne × hodina | `typ_vozidla` + `typ_dne` + `hodina` |
-| [`vystup/pokryti_dnu.csv`](vystup/pokryti_dnu.csv) | kontrola úplnosti: záznamy, průjezdy, vozidla, linky, chyby za den | den | `datum` |
-| [`vystup/pokryti_hodiny.csv`](vystup/pokryti_hodiny.csv) | kontrola výpadků: průjezdy a vozidla za každou hodinu | den × hodina | `datum` + `hodina` |
+| [`zpozdeni_linky.csv`](https://gjumle.github.io/zpozdeni_mhd/zpozdeni_linky.csv) | linky za celé sledované období | typ vozidla × linka | `typ_vozidla` + `linka` |
+| [`zpozdeni_linky_dny.csv`](https://gjumle.github.io/zpozdeni_mhd/zpozdeni_linky_dny.csv) | linky po dnech | den × typ vozidla × linka | `datum` + `typ_vozidla` + `linka` |
+| [`zpozdeni_linky_hodiny.csv`](https://gjumle.github.io/zpozdeni_mhd/zpozdeni_linky_hodiny.csv) | linky podle hodiny a typu dne | typ vozidla × linka × typ dne × hodina | `typ_vozidla` + `linka` + `typ_dne` + `hodina` |
+| [`zpozdeni_typy_hodiny.csv`](https://gjumle.github.io/zpozdeni_mhd/zpozdeni_typy_hodiny.csv) | typy vozidel podle hodiny a typu dne | typ vozidla × typ dne × hodina | `typ_vozidla` + `typ_dne` + `hodina` |
+| [`zpozdeni_zastavky.csv`](https://gjumle.github.io/zpozdeni_mhd/zpozdeni_zastavky.csv) | zpoždění při odjezdu ze zastávek se souřadnicemi | zastávka × typ vozidla × část dne | `zastavka_id` + `typ_vozidla` + `obdobi` |
+| [`zpozdeni_useky.csv`](https://gjumle.github.io/zpozdeni_mhd/zpozdeni_useky.csv) | změna zpoždění na úsecích mezi po sobě jdoucími zastávkami | úsek (směrově) × typ vozidla × část dne | `z_od` + `z_do` + `typ_vozidla` + `obdobi` |
+| [`pokryti_dnu.csv`](https://gjumle.github.io/zpozdeni_mhd/pokryti_dnu.csv) | kontrola úplnosti: záznamy, průjezdy, vozidla, linky, chyby za den | den | `datum` |
+| [`pokryti_hodiny.csv`](https://gjumle.github.io/zpozdeni_mhd/pokryti_hodiny.csv) | kontrola výpadků: průjezdy a vozidla za každou hodinu | den × hodina | `datum` + `hodina` |
 | release `data-RRRR-MM`: `pruchody_RRRR-MM-DD.parquet` | **průjezdy zastávkami**, hlavní podrobná sada (~320 tis. řádků v pracovní den) | vozidlo projelo zastávku | `vozidlo` + `cas` |
 | release `data-RRRR-MM`: `kordis_RRRR-MM-DD.parquet` | původní denní soubory KORDIS beze změny (~1,8 mil. záznamů v pracovní den) | hlášení polohy vozidla | `ID` + `TimeUpdated` |
 | release `gtfs`: `gtfs_RRRR-MM-DD.zip` | jízdní řády IDS JMK, uložené při každé změně | – | – |
 | [`agregace/RRRR/histogram_RRRR-MM-DD.parquet`](agregace) | počty průjezdů po celých minutách zpoždění (typ vozidla × linka × hodina × zpoždění); z nich se počítají souhrny | – | – |
+| `agregace/RRRR/zastavky_…`, `useky_…parquet` | denní součty pro zastávky a úseky (počty, součty zpoždění a nárůstů) | – | – |
 
 - Formát CSV: UTF-8 s BOM (otevře se v Excelu), oddělovač čárka, desetinná tečka.
 - Den je kalendářní den v českém čase (00:00–24:00 Europe/Prague), stejně jako soubory KORDIS.
@@ -59,6 +64,11 @@ a 3,5 MB průjezdů za den), proto nejsou v gitu, ale jako přílohy měsíční
 | `median_min` | medián zpoždění v celých minutách |
 | `p90_min` | 90. percentil v celých minutách: 9 z 10 průjezdů mělo zpoždění nejvýš tolik minut |
 | `podil_nad_3_min` | podíl průjezdů se zpožděním aspoň 3 minuty (0–1) |
+| `obdobi` | část dne: `ranní špička` (6–9 h), `odpolední špička` (14–18 h), `ostatní` |
+| `zastavka_id`, `nazev`, `lat`, `lon` | zastávky: číslo uzlu KORDIS, název a souřadnice (průměr nástupišť z GTFS) |
+| `z_od`, `nazev_od`, `z_do`, `nazev_do` | úseky: výchozí a cílová zastávka (po sobě projeté téhož kurzu, mezi odjezdy 10 s až 20 min) |
+| `jizd`, `narust_min` | počet jízd úsekem a průměrná změna zpoždění na jízdu (kladná = vozidla nabírají, záporná = dohánějí; jízdy se změnou mimo −15 až 30 min vynechány) |
+| `podil_nabral`, `doba_jizdy_s` | podíl jízd, při kterých zpoždění vzrostlo aspoň o 1 min, a průměrná doba mezi odjezdy v sekundách |
 
 ### Průjezdy (`pruchody_*.parquet`)
 
@@ -122,7 +132,8 @@ Na úplnost dnů a výpadky v průběhu dne upozorní [přehled kontrol](https:/
 pip install -r requirements.txt
 python stahni_archiv.py --gtfs      # stáhne, co chybí (jen standardní knihovna)
 python zpracuj_data.py              # nové dny do agregace/, souhrny do vystup/
-python web.py                       # kontroly a web do _site/
+python zpracuj_data.py --souhrny    # jen souhrny z agregace/ (bez denních dat), stejně jako při nasazení
+python web.py                       # kontroly, vizualizace a web do _site/
 ```
 
 Složka dat je `data/` vedle skriptů (není v gitu). Jinou nastavíš přepínačem `--data` nebo proměnnou
@@ -151,8 +162,9 @@ přes `zpracuj_data.py --znovu`.
 | `nahraj_release.py` | nahrání denních dat a GTFS do GitHub Releases |
 | `kontrola.py` | přehled kontrol (`vystup/kontrola.html`) |
 | `web.py` | web pro GitHub Pages (`_site/`) |
+| `vizualizace.py` | stránka `vizualizace.html` (grafy, mapa úseků a zastávek, linky) a její data `data/viz.json` |
 | `agregace/` | denní histogramy (asi 40 kB za den), `pokryti_dnu.csv`, `pokryti_hodiny.csv`, `gtfs.csv` (nahrané jízdní řády) |
-| `vystup/` | souhrny |
+| `vystup/` | `souhrn.md`; CSV se sestavují při nasazení webu (nejsou v gitu) |
 
 ## Jak se data zpracovávají
 

@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 import kontrola
+import vizualizace
 from kontrola import cislo, esc
 
 ROOT = Path(__file__).resolve().parent
@@ -30,6 +31,10 @@ SADY = [
      "Jeden řádek = typ vozidla × linka × typ dne × hodina (0–23)."),
     ("zpozdeni_typy_hodiny.csv", "Zpoždění typů vozidel podle hodiny",
      "Tramvaje, trolejbusy, autobusy, vlaky. Jeden řádek = typ vozidla × typ dne × hodina."),
+    ("zpozdeni_zastavky.csv", "Zpoždění na zastávkách",
+     "Zpoždění při odjezdu ze zastávky se souřadnicemi. Jeden řádek = zastávka × typ vozidla × část dne."),
+    ("zpozdeni_useky.csv", "Změna zpoždění na úsecích",
+     "Úsek = jízda mezi dvěma po sobě projetými zastávkami. Jeden řádek = úsek (směrově) × typ vozidla × část dne."),
     ("pokryti_dnu.csv", "Pokrytí dnů",
      "Kontrolní: hlášení poloh, průjezdy, vozidla, linky a chyby za každý den."),
     ("pokryti_hodiny.csv", "Pokrytí hodin",
@@ -43,6 +48,10 @@ SLOUPCE = [
     ("pruchodu", "počet průjezdů vozidel zastávkami s platným zpožděním"),
     ("prumer_min, median_min, p90_min", "průměr, medián a 90. percentil zpoždění v minutách"),
     ("podil_nad_3_min", "podíl průjezdů se zpožděním aspoň 3 minuty (0–1)"),
+    ("obdobi", "část dne: ranní špička (6–9 h), odpolední špička (14–18 h), ostatní"),
+    ("zastavka_id, nazev, lat, lon", "zastávky: číslo uzlu KORDIS, název a souřadnice (průměr nástupišť z GTFS)"),
+    ("z_od, z_do, jizd, narust_min, podil_nabral, doba_jizdy_s", "úseky: výchozí a cílová zastávka, počet jízd, průměrná změna "
+     "zpoždění na jízdu (kladná = vozidla nabírají), podíl jízd s nárůstem aspoň o 1 min, průměrná doba mezi odjezdy"),
 ]
 
 
@@ -108,7 +117,8 @@ th[data-k]{{cursor:pointer;user-select:none}}th[data-k]:hover{{color:var(--text)
 <p>Zpoždění tramvají, trolejbusů, autobusů a vlaků IDS JMK podle linek, dnů a hodin. Počítá se
 z denních archivů poloh vozidel KORDIS JMK (každé vozidlo hlásí polohu a zpoždění asi po 30 s).
 Sledované období {obdobi}.</p>
-<div class="odkazy">{kontrola.odznak(stav)}<a href="kontrola.html">Přehled kontrol</a>
+<div class="odkazy"><a class="tlacitko" style="margin-top:0" href="vizualizace.html">Vizualizace: kde a kdy MHD nabírá zpoždění →</a>
+{kontrola.odznak(stav)}<a href="kontrola.html">Přehled kontrol</a>
 <a href="{REPO}">Zdrojový kód a dokumentace</a></div></header>
 
 <h2>Datové sady</h2>
@@ -164,6 +174,7 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{{const n=+th
 kresli();
 </script></body></html>"""
     (WEB / "index.html").write_text(stranka, encoding="utf-8")
+    vizualizace.sestav(WEB, kontrola.CSS, REPO)
     print(f"Web: {WEB}")
     return 0
 

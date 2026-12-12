@@ -9,3 +9,5 @@ _site/
 /vystup/kontrola.html
 /vystup/kontrola_stav.txt
 .claude/
+# souhrnná CSV se každý den mění celá: sestavují se z agregace/ při nasazení webu (zpracuj_data.py --souhrny)
+/vystup/*.csv

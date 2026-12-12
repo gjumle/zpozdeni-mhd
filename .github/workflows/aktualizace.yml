@@ -48,7 +48,7 @@ jobs:
 
       - name: Commit agregací a souhrnů
         run: |
-          git add agregace vystup/*.csv vystup/souhrn.md
+          git add agregace vystup/souhrn.md
           if git diff --cached --quiet; then
             echo "Žádné nové dny."
             exit 0

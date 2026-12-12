@@ -320,7 +320,7 @@ def main():
 <title>Kontrola – Zpoždění MHD</title><style>{CSS}</style></head><body><main>
 <header><h1>Kontrola dat – zpoždění MHD</h1>
 <p>Úplnost a věrohodnost denních archivů poloh vozidel KORDIS, {od:%d. %m. %Y} – {do:%d. %m. %Y}.
-<a href="index.html">← Datové sady</a></p>
+<a href="index.html">← Datové sady</a> · <a href="vizualizace.html">Vizualizace</a></p>
 <div style="margin-top:12px">{odznak(celkovy)}</div></header>
 <section class="karty">{''.join(karty)}</section>
 

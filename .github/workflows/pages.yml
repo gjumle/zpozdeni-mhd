@@ -6,9 +6,12 @@ on:
   push:
     branches: [main]
     paths:
+      - "agregace/**"
       - "vystup/**"
+      - "zpracuj_data.py"
       - "web.py"
       - "kontrola.py"
+      - "vizualizace.py"
       - ".github/workflows/pages.yml"
   workflow_run:
     workflows: ["Aktualizace dat"]
@@ -39,6 +42,9 @@ jobs:
           cache: pip
 
       - run: pip install -r requirements.txt
+
+      - name: Souhrny z agregací
+        run: python zpracuj_data.py --souhrny
 
       - name: Sestavení webu
         run: python web.py

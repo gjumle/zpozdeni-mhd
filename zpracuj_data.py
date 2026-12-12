@@ -21,6 +21,7 @@ import re
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 KOREN = Path(__file__).parent
@@ -77,7 +78,22 @@ def nacti_gtfs(slozka: Path, den: str):
     cislo = stops.stop_id.str.extract(r"^U(\d+)Z")[0]
     st = stops[cislo.notna()].assign(c=cislo.dropna().astype(int))
     zastavky = st.drop_duplicates("c").set_index("c").stop_name.to_dict()
+    # souřadnice uzlu = průměr jeho nástupišť
+    st = st.assign(lat=pd.to_numeric(st.stop_lat), lon=pd.to_numeric(st.stop_lon))
+    souradnice = (st.groupby("c").agg(nazev=("stop_name", "first"), lat=("lat", "mean"), lon=("lon", "mean"))
+                  .round({"lat": 6, "lon": 6}).rename_axis("zastavka_id").reset_index())
+    uloz_souradnice(souradnice)
     return linky, zastavky, vhodne[-1].name
+
+
+def uloz_souradnice(nove: pd.DataFrame) -> None:
+    """agregace/zastavky.csv: všechny uzly, které se kdy v GTFS objevily (novější GTFS přepíše starší údaje)."""
+    cesta = AGREGACE / "zastavky.csv"
+    if cesta.exists():
+        stare = pd.read_csv(cesta, encoding="utf-8-sig")
+        nove = pd.concat([stare[~stare.zastavka_id.isin(set(nove.zastavka_id))], nove], ignore_index=True)
+    AGREGACE.mkdir(exist_ok=True)
+    nove.sort_values("zastavka_id").to_csv(cesta, index=False, encoding="utf-8-sig", lineterminator="\n")
 
 
 # ---------------------------------------------------------------- průjezdy
@@ -123,6 +139,50 @@ def histogram_dne(p: pd.DataFrame, den: str) -> pd.DataFrame:
     p = p[p.platne]
     return (p.assign(hodina=p.cas.dt.hour, zpozdeni_min=p.zpozdeni_min.round().astype(int))
             .groupby(["typ_vozidla", "linka", "hodina", "zpozdeni_min"]).size().rename("pocet")
+            .reset_index().assign(datum=den))
+
+
+def obdobi(hodina: pd.Series) -> pd.Series:
+    """Část dne: ranní špička 6–9 h, odpolední špička 14–18 h, ostatní."""
+    return pd.Series(["ostatní"] * len(hodina), index=hodina.index).mask(hodina.between(6, 8), "ranní špička") \
+        .mask(hodina.between(14, 17), "odpolední špička")
+
+
+def zastavky_dne(p: pd.DataFrame, den: str) -> pd.DataFrame:
+    """Zpoždění při odjezdu ze zastávky: součty za uzel × typ vozidla × část dne."""
+    p = p[p.platne & p.zastavka_id.notna() & (p.zastavka_id > 0)]
+    p = p.assign(obdobi=obdobi(p.cas.dt.hour), nad=(p.zpozdeni_min >= NAD).astype(int))
+    return (p.groupby(["zastavka_id", "typ_vozidla", "obdobi"])
+            .agg(pocet=("zpozdeni_min", "size"), soucet_min=("zpozdeni_min", "sum"), pocet_nad=("nad", "sum"))
+            .astype("int32").reset_index().assign(datum=den))
+
+
+def useky_dne(p: pd.DataFrame, den: str) -> pd.DataFrame:
+    """Úsek = jízda vozidla mezi dvěma po sobě projetými zastávkami téhož kurzu.
+    Nárůst = zpoždění při odjezdu z cílové zastávky úseku minus zpoždění při odjezdu z výchozí."""
+    q = p.sort_values(["vozidlo", "cas"]).reset_index(drop=True)
+    def sl(s, vypln):
+        return s.astype(object).where(s.notna(), vypln).to_numpy()
+    v, l, k = sl(q.vozidlo, -1), sl(q.linka_id, -1), sl(q.kurz, "")
+    z, pl = sl(q.zastavka_id, -1), sl(q.platne, False).astype(bool)
+    sec = q.cas.astype("int64").to_numpy() / 1000
+    ok = np.zeros(len(q), dtype=bool)
+    ok[1:] = ((v[1:] == v[:-1]) & (l[1:] == l[:-1]) & (k[1:] == k[:-1]) & (z[1:] != z[:-1])
+              & (z[1:] != -1) & (z[:-1] != -1) & pl[1:] & pl[:-1]
+              & ((sec[1:] - sec[:-1]) >= 10) & ((sec[1:] - sec[:-1]) <= 20 * 60))
+    pred = q.shift()
+    ok = pd.Series(ok, index=q.index)
+    u = pd.DataFrame({
+        "z_od": pred.zastavka_id[ok].astype("Int32"), "z_do": q.zastavka_id[ok].astype("Int32"),
+        "typ_vozidla": q.typ_vozidla[ok], "obdobi": obdobi(pred.cas[ok].dt.hour),
+        "narust": (q.zpozdeni_min - pred.zpozdeni_min)[ok],
+        "doba_s": (q.cas - pred.cas)[ok].dt.total_seconds().round()})
+    u = u[u.narust.between(-15, 30) & (u.z_od > 0) & (u.z_do > 0)]
+    return (u.assign(nabral=(u.narust >= 1).astype(int))
+            .groupby(["z_od", "z_do", "typ_vozidla", "obdobi"])
+            .agg(pocet=("narust", "size"), soucet_narust=("narust", "sum"), pocet_nabral=("nabral", "sum"),
+                 soucet_doba_s=("doba_s", "sum"))
+            .astype({"pocet": "int32", "soucet_narust": "int32", "pocet_nabral": "int32", "soucet_doba_s": "int32"})
             .reset_index().assign(datum=den))
 
 
@@ -187,6 +247,9 @@ def zpracuj_dny(slozka: Path, znovu: bool) -> list:
         p.to_parquet(cil, index=False, compression="zstd")
         hist_cesta.parent.mkdir(parents=True, exist_ok=True)
         histogram_dne(p, den).to_parquet(hist_cesta, index=False, compression="zstd")
+        zastavky_dne(p, den).to_parquet(AGREGACE / den[:4] / f"zastavky_{den}.parquet", index=False,
+                                        compression="zstd")
+        useky_dne(p, den).to_parquet(AGREGACE / den[:4] / f"useky_{den}.parquet", index=False, compression="zstd")
         pripoj(AGREGACE / "pokryti_dnu.csv",
                pd.DataFrame([{"datum": den, "typ_dne": typ_dne(dt.date.fromisoformat(den)), **info}]), ["datum"])
         pripoj(AGREGACE / "pokryti_hodiny.csv", pokryti_hodin(p, den), ["datum", "hodina"])
@@ -213,6 +276,31 @@ def souhrny() -> None:
     linky = agreguj(h, ["typ_vozidla", "linka"])
     uloz_csv(linky, VYSTUP / "zpozdeni_linky.csv")
     napis_souhrn(h, linky, th, pokryti)
+    souhrny_mista()
+
+
+def souhrny_mista() -> None:
+    """vystup/zastavky.csv a vystup/useky.csv: zpoždění podle místa za celé období."""
+    sour = pd.read_csv(AGREGACE / "zastavky.csv", encoding="utf-8-sig") if (AGREGACE / "zastavky.csv").exists() \
+        else pd.DataFrame(columns=["zastavka_id", "nazev", "lat", "lon"])
+    z = pd.concat([pd.read_parquet(s) for s in sorted(AGREGACE.glob("*/zastavky_*.parquet"))], ignore_index=True)
+    z = z.groupby(["zastavka_id", "typ_vozidla", "obdobi"])[["pocet", "soucet_min", "pocet_nad"]].sum().reset_index()
+    z["prumer_min"] = (z.soucet_min / z.pocet).round(2)
+    z[f"podil_nad_{NAD}_min"] = (z.pocet_nad / z.pocet).round(4)
+    z = z.merge(sour, on="zastavka_id", how="left")
+    uloz_csv(z[["zastavka_id", "nazev", "lat", "lon", "typ_vozidla", "obdobi", "pocet", "prumer_min",
+                f"podil_nad_{NAD}_min"]].rename(columns={"pocet": "pruchodu"}), VYSTUP / "zpozdeni_zastavky.csv")
+
+    u = pd.concat([pd.read_parquet(s) for s in sorted(AGREGACE.glob("*/useky_*.parquet"))], ignore_index=True)
+    u = u.groupby(["z_od", "z_do", "typ_vozidla", "obdobi"])[
+        ["pocet", "soucet_narust", "pocet_nabral", "soucet_doba_s"]].sum().reset_index()
+    u["narust_min"] = (u.soucet_narust / u.pocet).round(3)
+    u["podil_nabral"] = (u.pocet_nabral / u.pocet).round(4)
+    u["doba_jizdy_s"] = (u.soucet_doba_s / u.pocet).round(0).astype(int)
+    s = sour.set_index("zastavka_id")
+    u = u.assign(nazev_od=u.z_od.map(s.nazev), nazev_do=u.z_do.map(s.nazev))
+    uloz_csv(u[["z_od", "nazev_od", "z_do", "nazev_do", "typ_vozidla", "obdobi", "pocet", "narust_min",
+                "podil_nabral", "doba_jizdy_s"]].rename(columns={"pocet": "jizd"}), VYSTUP / "zpozdeni_useky.csv")
 
 
 def main() -> None:
@@ -220,7 +308,11 @@ def main() -> None:
     ap.add_argument("--data", default=os.environ.get("ZPOZDENI_DATA", KOREN / "data"))
     ap.add_argument("--znovu", action="store_true", help="přepočítat i dny, které už mají agregaci")
     ap.add_argument("--nove-dny", help="soubor, kam zapsat seznam nově zpracovaných dní (pro workflow)")
+    ap.add_argument("--souhrny", action="store_true", help="jen přepočítat vystup/ z agregace/ (bez denních dat)")
     a = ap.parse_args()
+    if a.souhrny:
+        souhrny()
+        return
     nove = zpracuj_dny(Path(a.data), a.znovu)
     if a.nove_dny:
         Path(a.nove_dny).write_text("\n".join(nove) + ("\n" if nove else ""), encoding="utf-8")
