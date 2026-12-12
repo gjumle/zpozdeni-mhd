@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+~$*
+
+# denní data (surová, GTFS, průjezdy) jsou velká, leží ve složce dat (NAS), ne v repu
+/data/
