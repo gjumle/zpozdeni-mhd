@@ -1,6 +1,6 @@
 # Souhrn zpoždění – 2026-12-04 až 2026-12-10
 
-Vygenerováno 12. 12. 2026 17:58 skriptem `zpracuj_data.py`. Jednotkou je **průjezd vozidla zastávkou** (zpoždění hlášené při odjezdu z poslední zastávky), zpoždění v celých minutách, „zpožděný“ = aspoň 3 min.
+Vytvořeno skriptem `zpracuj_data.py` ze 7 dní. Jednotkou je **průjezd vozidla zastávkou** (zpoždění hlášené při odjezdu z poslední zastávky), zpoždění v celých minutách, „zpožděný“ = aspoň 3 min.
 
 ## Podle typu vozidla
 

@@ -233,7 +233,7 @@ def napis_souhrn(h, linky, th, pokryti) -> None:
     nad = f"podil_nad_{NAD}_min"
     r = []
     r.append(f"# Souhrn zpoždění – {pokryti.datum.min()} až {pokryti.datum.max()}\n")
-    r.append(f"Vygenerováno {dt.datetime.now():%d. %m. %Y %H:%M} skriptem `zpracuj_data.py`. "
+    r.append(f"Vytvořeno skriptem `zpracuj_data.py` ze {len(pokryti)} dní. "
              f"Jednotkou je **průjezd vozidla zastávkou** (zpoždění hlášené při odjezdu z poslední zastávky), "
              f"zpoždění v celých minutách, „zpožděný“ = aspoň {NAD} min.\n")
     r.append("## Podle typu vozidla\n")
