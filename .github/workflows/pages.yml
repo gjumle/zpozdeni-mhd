@@ -12,6 +12,7 @@ on:
       - "web.py"
       - "kontrola.py"
       - "vizualizace.py"
+      - "trasy_useku.py"
       - ".github/workflows/pages.yml"
   workflow_run:
     workflows: ["Aktualizace dat"]

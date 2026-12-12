@@ -86,8 +86,25 @@ def data_mapy():
         d["narust_min"] = d.soucet / d.jizd
         d = d[d.jizd >= 200].sort_values("narust_min", ascending=False).head(15)
         top[typ] = [[r.nazev_od, r.nazev_do, round(r.narust_min, 2), int(r.jizd)] for r in d.itertuples()]
+    # trasy úseků po síti linek (trasy_useku.py), delta kódované v 1e-5 stupně
+    trasy = {}
+    soubor = ROOT / "agregace" / "useky_trasy.json"
+    cache = json.loads(soubor.read_text(encoding="utf-8")) if soubor.exists() else {}
+    pouzite = {(a, b) for V in vrstvy.values() for a, b, _, _ in V["u"]}
+    zpet = {i: k for k, i in index.items()}
+    for a, b in pouzite:
+        body = cache.get(f"{min(zpet[a], zpet[b])}-{max(zpet[a], zpet[b])}")
+        if not body:
+            continue
+        if zpet[a] > zpet[b]:
+            body = body[::-1]
+        cela = [(round(la * 1e5), round(lo * 1e5)) for la, lo in body]
+        kod = [*cela[0]]
+        for (p1, q1), (p2, q2) in zip(cela, cela[1:]):
+            kod += [p2 - p1, q2 - q1]
+        trasy[f"{a}-{b}"] = kod
     return {"zastavky": [[r.nazev, round(r.lat, 5), round(r.lon, 5)] for r in zast.itertuples()],
-            "vrstvy": vrstvy, "top_useky": top}
+            "vrstvy": vrstvy, "top_useky": top, "trasy": trasy}
 
 
 def data_grafu():
@@ -212,7 +229,8 @@ Prázdné = méně než 200 průjezdů.</p></div>
 <h2>Kde: úseky, na kterých vozidla nabírají zpoždění</h2>
 <p class="popis">Barva úseku mezi dvěma zastávkami ukazuje, o kolik minut se zpoždění vozidla na tomto úseku
 průměrně změní: <b>červená</b> = vozidla tu zpoždění nabírají, <b>modrá</b> = dohánějí. Zastávky jsou obarvené
-průměrným zpožděním při odjezdu. Obousměrné úseky jsou sloučené; najeďte myší pro detail. Kolečkem myši mapa přibližuje po kliknutí do ní.</p>
+průměrným zpožděním při odjezdu. Úseky vedou po trasách linek (nejkratší cesta po síti IDS JMK mezi zastávkami), obousměrné jsou
+sloučené; najeďte myší pro detail. Kolečkem myši mapa přibližuje po kliknutí do ní.</p>
 <div class="ovladani">
 <div class="prepinac" id="m-vrstva"></div>
 <select id="m-typ" aria-label="Typ vozidla"></select>
@@ -243,7 +261,7 @@ Kliknutím na pruh se linka zobrazí v profilu.</p>
 <p class="mala">Průměrné zpoždění za den. Víkendy a svátky jsou podbarvené.</p></div>
 
 <footer>Zdroj: KORDIS JMK – archiv poloh vozidel veřejné dopravy, <a href="https://data.brno.cz">data.brno.cz</a> ·
-jízdní řády IDS JMK (GTFS) · mapový podklad © <a href="https://www.openstreetmap.org/copyright">přispěvatelé OpenStreetMap</a></footer>
+jízdní řády IDS JMK (GTFS) · trasy linek IDS JMK, <a href="https://data.brno.cz">data.brno.cz</a> · mapový podklad © <a href="https://www.openstreetmap.org/copyright">přispěvatelé OpenStreetMap</a></footer>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>/*JS*/</script></body></html>"""
@@ -362,6 +380,8 @@ fetch("data/viz.json").then(r=>r.json()).then(D=>{
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     {attribution:'© <a href="https://www.openstreetmap.org/copyright">přispěvatelé OpenStreetMap</a>',maxZoom:19}).addTo(mapa);
   const vrstva=L.layerGroup().addTo(mapa);
+  const trasa=(a,b)=>{const k=M.trasy[`${a}-${b}`];if(!k)return[[Z[a][1],Z[a][2]],[Z[b][1],Z[b][2]]];
+    const out=[];let la=k[0],lo=k[1];out.push([la/1e5,lo/1e5]);for(let i=2;i<k.length;i+=2){la+=k[i];lo+=k[i+1];out.push([la/1e5,lo/1e5])}return out};
   const DIV=["--d1","--d2","--d3","--d4","--d5"],MEZE_U=[-0.25,-0.05,0.05,0.25];
   const barvaU=v=>css(DIV[MEZE_U.filter(m=>v>m).length]);
   const MEZE_Z=[0.5,1,1.5,2,2.5,3];
@@ -375,7 +395,7 @@ fetch("data/viz.json").then(r=>r.json()).then(D=>{
   const kresliMapu=()=>{vrstva.clearLayers();const V=M.vrstvy[`${stav.typ}|${stav.obdobi}`];if(!V){legenda();return}
     if(stav.vrstva==="u"){const maxJ=Math.max(...V.u.map(u=>u[3]));
       V.u.slice().sort((a,b)=>Math.abs(a[2])-Math.abs(b[2])).forEach(([a,b,v,j])=>{
-        L.polyline([[Z[a][1],Z[a][2]],[Z[b][1],Z[b][2]]],{color:barvaU(v),weight:1.5+4*Math.sqrt(j/maxJ),opacity:.9,lineCap:"round"})
+        L.polyline(trasa(a,b),{color:barvaU(v),weight:1.5+4*Math.sqrt(j/maxJ),opacity:.9,lineCap:"round"})
           .bindTooltip(`<b>${Z[a][0]} – ${Z[b][0]}</b><br>${v>=0?"nabírají":"dohánějí"} ${des(Math.abs(v),2)} min na jízdu<br>${cz(j)} jízd (oba směry)`,{sticky:true}).addTo(vrstva)})}
     else{const maxP=Math.max(...V.z.map(z=>z[2]));
       V.z.slice().sort((a,b)=>a[1]-b[1]).forEach(([i,v,p,podil])=>{

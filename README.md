@@ -9,6 +9,10 @@ archivů poloh vozidel od KORDIS JMK z otevřených dat města Brna.
   na [data.brno.cz](https://data.brno.cz). Obsahuje vždy jen posledních 7 dní, proto se ukládá průběžně.
 - **Číselníky (linky, zastávky):** [jízdní řád IDS JMK ve formátu GTFS](https://data.brno.cz/datasets/379d2e9a7907460c8ca7fda1f3e84328/about)
   ([zdroj KORDIS](https://kordis-jmk.cz/gtfs/gtfs.zip))
+- **Trasy úseků na mapě:** [Trasy linek IDS JMK](https://www.arcgis.com/home/item.html?id=791c63fd7190477196de14a05177757c)
+  (data.brno.cz, CC BY). Vrstva je sloučené vedení všech linek bez atributů, proto se úsek kreslí jako
+  nejkratší cesta po síti mezi zastávkami. Kde linka jede jinudy než nejkratší cestou, je trasa přibližná;
+  úseky bez cesty (asi 4 %) jsou rovná čára.
 - **Vizualizace „Kde a kdy MHD nabírá zpoždění“:** https://gjumle.github.io/zpozdeni_mhd/vizualizace.html
 - **Web s daty ke stažení a kontrolami:** https://gjumle.github.io/zpozdeni_mhd/
 - **Denní data (Parquet):** [releases](https://github.com/gjumle/zpozdeni_mhd/releases) `data-RRRR-MM`
@@ -116,7 +120,7 @@ a pro jistotu znovu odpoledne):
 1. `stahni_archiv.py --gtfs` stáhne archiv KORDIS (ZIP asi 90 MB, posledních 7 dní) a aktuální GTFS.
    Při výpadku sítě nebo zdroje opakuje 6× s rostoucí prodlevou.
 2. `zpracuj_data.py` zpracuje dny, které ještě nemají histogram v `agregace/`, a přepočítá souhrny ve `vystup/`
-   ze všech dní.
+   ze všech dní. `trasy_useku.py` pak dopočítá trasy po síti linek pro úseky, které ještě trasu nemají.
 3. `nahraj_release.py` nahraje surové soubory a průjezdy nových dní do releasu `data-RRRR-MM` a změněný
    jízdní řád do releasu `gtfs`. Už nahrané přílohy nepřepisuje.
 4. Agregace a souhrny commitne rovnou do `main` (denní pull requesty by se hromadily; data jsou
@@ -162,6 +166,7 @@ přes `zpracuj_data.py --znovu`.
 | `nahraj_release.py` | nahrání denních dat a GTFS do GitHub Releases |
 | `kontrola.py` | přehled kontrol (`vystup/kontrola.html`) |
 | `web.py` | web pro GitHub Pages (`_site/`) |
+| `trasy_useku.py` | trasy úseků po síti linek IDS JMK pro mapu (`agregace/useky_trasy.json`, jen nové úseky) |
 | `vizualizace.py` | stránka `vizualizace.html` (grafy, mapa úseků a zastávek, linky) a její data `data/viz.json` |
 | `agregace/` | denní histogramy (asi 40 kB za den), `pokryti_dnu.csv`, `pokryti_hodiny.csv`, `gtfs.csv` (nahrané jízdní řády) |
 | `vystup/` | `souhrn.md`; CSV se sestavují při nasazení webu (nejsou v gitu) |
