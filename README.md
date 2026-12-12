@@ -9,18 +9,21 @@ archivů poloh vozidel od KORDIS JMK z otevřených dat města Brna.
   na [data.brno.cz](https://data.brno.cz). Obsahuje vždy jen posledních 7 dní, proto se ukládá průběžně.
 - **Číselníky (linky, zastávky):** [jízdní řád IDS JMK ve formátu GTFS](https://data.brno.cz/datasets/379d2e9a7907460c8ca7fda1f3e84328/about)
   ([zdroj KORDIS](https://kordis-jmk.cz/gtfs/gtfs.zip))
-- **Sbírá se od:** 4. 12. 2026
+- **Web s daty ke stažení a kontrolami:** https://gjumle.github.io/zpozdeni_mhd/
+- **Denní data (Parquet):** [releases](https://github.com/gjumle/zpozdeni_mhd/releases) `data-RRRR-MM`
+- **Sbírá se od:** 4. 12. 2026, denně automaticky (GitHub Actions)
 
 **Obsah:** [Datové sady](#datové-sady) · [Sloupce](#sloupce) · [Na co si dát pozor](#na-co-si-dát-pozor) ·
-[Sběr a aktualizace](#sběr-a-aktualizace) · [Soubory v repozitáři](#soubory-v-repozitáři) ·
+[Sběr a aktualizace](#sběr-a-aktualizace) · [Kontroly](#kontroly) · [Soubory v repozitáři](#soubory-v-repozitáři) ·
 [Jak se data zpracovávají](#jak-se-data-zpracovávají) · [Licence](#licence)
 
 ---
 
 ## Datové sady
 
-V repozitáři jsou souhrny (malé CSV). Denní data jsou velká (asi 15 MB surových a 4 MB průjezdů za den),
-proto v repozitáři nejsou a leží ve složce dat (`data/`, na NAS).
+V repozitáři jsou souhrny (malé CSV) a denní agregace. Denní data jsou velká (asi 15 MB surových
+a 3,5 MB průjezdů za den), proto nejsou v gitu, ale jako přílohy měsíčních
+[releasů](https://github.com/gjumle/zpozdeni_mhd/releases) `data-RRRR-MM`.
 
 | Soubor | Co obsahuje | Jeden řádek | Klíč |
 |---|---|---|---|
@@ -29,12 +32,16 @@ proto v repozitáři nejsou a leží ve složce dat (`data/`, na NAS).
 | [`vystup/zpozdeni_linky_dny.csv`](vystup/zpozdeni_linky_dny.csv) | linky po dnech | den × typ vozidla × linka | `datum` + `typ_vozidla` + `linka` |
 | [`vystup/zpozdeni_linky_hodiny.csv`](vystup/zpozdeni_linky_hodiny.csv) | linky podle hodiny a typu dne | typ vozidla × linka × typ dne × hodina | `typ_vozidla` + `linka` + `typ_dne` + `hodina` |
 | [`vystup/zpozdeni_typy_hodiny.csv`](vystup/zpozdeni_typy_hodiny.csv) | typy vozidel podle hodiny a typu dne | typ vozidla × typ dne × hodina | `typ_vozidla` + `typ_dne` + `hodina` |
-| [`vystup/pokryti_dnu.csv`](vystup/pokryti_dnu.csv) | kontrola úplnosti: záznamy, průjezdy, vozidla, linky za den | den | `datum` |
-| `data/pruchody/RRRR/pruchody_RRRR-MM-DD.parquet` | **průjezdy zastávkami**, hlavní podrobná sada (~320 tis. řádků v pracovní den) | vozidlo projelo zastávku | `vozidlo` + `cas` |
-| `data/surova/RRRR/kordis_RRRR-MM-DD.parquet` | původní denní soubory KORDIS beze změny (~1,8 mil. záznamů v pracovní den) | hlášení polohy vozidla | `ID` + `TimeUpdated` |
+| [`vystup/pokryti_dnu.csv`](vystup/pokryti_dnu.csv) | kontrola úplnosti: záznamy, průjezdy, vozidla, linky, chyby za den | den | `datum` |
+| [`vystup/pokryti_hodiny.csv`](vystup/pokryti_hodiny.csv) | kontrola výpadků: průjezdy a vozidla za každou hodinu | den × hodina | `datum` + `hodina` |
+| release `data-RRRR-MM`: `pruchody_RRRR-MM-DD.parquet` | **průjezdy zastávkami**, hlavní podrobná sada (~320 tis. řádků v pracovní den) | vozidlo projelo zastávku | `vozidlo` + `cas` |
+| release `data-RRRR-MM`: `kordis_RRRR-MM-DD.parquet` | původní denní soubory KORDIS beze změny (~1,8 mil. záznamů v pracovní den) | hlášení polohy vozidla | `ID` + `TimeUpdated` |
+| release `gtfs`: `gtfs_RRRR-MM-DD.zip` | jízdní řády IDS JMK, uložené při každé změně | – | – |
+| [`agregace/RRRR/histogram_RRRR-MM-DD.parquet`](agregace) | počty průjezdů po celých minutách zpoždění (typ vozidla × linka × hodina × zpoždění); z nich se počítají souhrny | – | – |
 
 - Formát CSV: UTF-8 s BOM (otevře se v Excelu), oddělovač čárka, desetinná tečka.
 - Den je kalendářní den v českém čase (00:00–24:00 Europe/Prague), stejně jako soubory KORDIS.
+- Stažení všech denních dat za měsíc: `gh release download data-2026-12 -R gjumle/zpozdeni_mhd -D data`.
 
 ## Sloupce
 
@@ -49,8 +56,8 @@ proto v repozitáři nejsou a leží ve složce dat (`data/`, na NAS).
 | `linka` | označení linky z jízdního řádu (`1`, `30`, `E50`, `N89`, `S2`…) |
 | `pruchodu` | počet průjezdů zastávkami s platným zpožděním |
 | `prumer_min` | průměrné zpoždění v minutách |
-| `median_min` | medián zpoždění v minutách |
-| `p90_min` | 90. percentil: 9 z 10 průjezdů mělo zpoždění nejvýš tolik minut |
+| `median_min` | medián zpoždění v celých minutách |
+| `p90_min` | 90. percentil v celých minutách: 9 z 10 průjezdů mělo zpoždění nejvýš tolik minut |
 | `podil_nad_3_min` | podíl průjezdů se zpožděním aspoň 3 minuty (0–1) |
 
 ### Průjezdy (`pruchody_*.parquet`)
@@ -71,7 +78,7 @@ proto v repozitáři nejsou a leží ve složce dat (`data/`, na NAS).
 | `lat`, `lng` | poloha vozidla v okamžiku hlášení (WGS 84) |
 
 Surové soubory mají sloupce podle [dokumentace KORDIS](https://www.arcgis.com/home/item.html?id=c022f917ab5148658bdce5892d8912ce)
-(kopie v `data/surova/README_KORDIS.md`): `ID`, `VType`, `LineID`, `Course`, `Delay`, `LastStopID`, `FinalStopID`,
+(kopie vzniká v `data/surova/README_KORDIS.md`): `ID`, `VType`, `LineID`, `Course`, `Delay`, `LastStopID`, `FinalStopID`,
 `TimeUpdated` (UTC), souřadnice `LatE6`/`LngE6` v miliontinách stupně atd.
 
 ## Na co si dát pozor
@@ -93,43 +100,58 @@ Surové soubory mají sloupce podle [dokumentace KORDIS](https://www.arcgis.com/
 
 ## Sběr a aktualizace
 
-`stahni_archiv.py` stáhne archiv (ZIP asi 90 MB) a uloží dny, které ve složce dat ještě nejsou. Při výpadku
-sítě nebo zdroje to zkouší znovu (6 pokusů s rostoucí prodlevou, celkem asi 30 min). Pak skončí s chybovým
-kódem a další den to zkusí znovu. Díky sedmidennímu oknu výpadek do týdne nevadí. S přepínačem `--gtfs` uloží
-i jízdní řád GTFS, když se od posledního liší, aby zůstaly názvy zastávek platné v daném období.
+Workflow [`.github/workflows/aktualizace.yml`](.github/workflows/aktualizace.yml) běží **každý den** (6:40 UTC
+a pro jistotu znovu odpoledne):
 
-**Trvalé spouštění** (Synology NAS, záložně Plánovač úloh Windows na PC i notebooku): viz [SPUSTENI.md](SPUSTENI.md).
+1. `stahni_archiv.py --gtfs` stáhne archiv KORDIS (ZIP asi 90 MB, posledních 7 dní) a aktuální GTFS.
+   Při výpadku sítě nebo zdroje opakuje 6× s rostoucí prodlevou.
+2. `zpracuj_data.py` zpracuje dny, které ještě nemají histogram v `agregace/`, a přepočítá souhrny ve `vystup/`
+   ze všech dní.
+3. `nahraj_release.py` nahraje surové soubory a průjezdy nových dní do releasu `data-RRRR-MM` a změněný
+   jízdní řád do releasu `gtfs`. Už nahrané přílohy nepřepisuje.
+4. Agregace a souhrny commitne rovnou do `main` (denní pull requesty by se hromadily; data jsou
+   kontrolovaná na webu). Pak workflow [`pages.yml`](.github/workflows/pages.yml) přestaví web.
+
+Archiv drží jen 7 dní, takže **výpadek workflow do týdne nevadí**: další běh chybějící dny doplní.
+Když stahování nebo zpracování selže, workflow založí (nebo doplní) **issue** se štítkem `vypadek-sberu`.
+Na úplnost dnů a výpadky v průběhu dne upozorní [přehled kontrol](https://gjumle.github.io/zpozdeni_mhd/kontrola.html).
 
 **Lokálně** (Python 3.12+):
 
 ```bash
 pip install -r requirements.txt
 python stahni_archiv.py --gtfs      # stáhne, co chybí (jen standardní knihovna)
-python zpracuj_data.py              # průjezdy + vystup/*.csv a souhrn.md (asi 30 s za týden)
+python zpracuj_data.py              # nové dny do agregace/, souhrny do vystup/
+python web.py                       # kontroly a web do _site/
 ```
 
-Složka dat je `data/` vedle skriptů. Jinou nastavíš přepínačem `--data` nebo proměnnou prostředí `ZPOZDENI_DATA`.
+Složka dat je `data/` vedle skriptů (není v gitu). Jinou nastavíš přepínačem `--data` nebo proměnnou
+prostředí `ZPOZDENI_DATA`. Celou řadu průjezdů od začátku lze stáhnout z releasů (viz výše) a přepočítat
+přes `zpracuj_data.py --znovu`.
 
-Struktura složky dat:
+## Kontroly
 
-```
-data/
-  surova/RRRR/kordis_RRRR-MM-DD.parquet   denní soubory KORDIS beze změny
-  surova/README_KORDIS.md                 dokumentace z archivu
-  gtfs/gtfs_RRRR-MM-DD.zip                jízdní řády (uložené při změně)
-  pruchody/RRRR/pruchody_RRRR-MM-DD.parquet
-  log/stahovani.log                       průběh stahování
-  stav.json                               poslední běh, úspěch, chybějící dny
-```
+`kontrola.py` sestaví [`kontrola.html`](https://gjumle.github.io/zpozdeni_mhd/kontrola.html) jen ze souhrnů ve `vystup/`:
+
+| Kontrola | Co znamená problém |
+|---|---|
+| **Souvislá řada dnů**: žádný den od začátku sběru nechybí | workflow neběželo déle než 7 dní, den je ztracený |
+| **Aktuálnost**: poslední den nejvýš 2 dny před sestavením webu | stahování neběží nebo KORDIS archiv neaktualizuje |
+| **Objem dat ve dnech**: průjezdy do ±15 % od mediánu stejného typu dne | výpadek zdroje během dne nebo mimořádný provoz |
+| **Výpadky během dne**: mezi 5. a 23. hodinou aspoň 50 % obvyklých průjezdů | zdroj v té hodině nehlásil polohy |
+| **Nesmyslná zpoždění**: podíl hodnot mimo −30 až 120 min pod 0,2 % za den | chyba ve zdroji |
+| **Názvy linek a zastávek**: pod 1 % průjezdů bez názvu z GTFS | změnil se číselník nebo formát ID |
 
 ## Soubory v repozitáři
 
 | Soubor | Účel |
 |---|---|
-| `stahni_archiv.py` | stažení archivu KORDIS a GTFS, uložení nových dní, kontrola mezer (bez závislostí, běží i na NAS) |
-| `zpracuj_data.py` | průjezdy zastávkami z denních souborů, souhrny do `vystup/` |
-| `planovac.ps1` | registrace denní úlohy v Plánovači úloh Windows |
-| `SPUSTENI.md` | návod na trvalé spouštění (Synology NAS, Windows) |
+| `stahni_archiv.py` | stažení archivu KORDIS a GTFS, uložení nových dní, kontrola mezer (bez závislostí) |
+| `zpracuj_data.py` | průjezdy zastávkami, denní histogramy do `agregace/`, souhrny do `vystup/` |
+| `nahraj_release.py` | nahrání denních dat a GTFS do GitHub Releases |
+| `kontrola.py` | přehled kontrol (`vystup/kontrola.html`) |
+| `web.py` | web pro GitHub Pages (`_site/`) |
+| `agregace/` | denní histogramy (asi 40 kB za den), `pokryti_dnu.csv`, `pokryti_hodiny.csv`, `gtfs.csv` (nahrané jízdní řády) |
 | `vystup/` | souhrny |
 
 ## Jak se data zpracovávají
@@ -141,7 +163,9 @@ data/
 3. Linky a zastávky dostanou názvy z GTFS uloženého nejpozději v daný den (`L{LineID}D99` → `route_short_name`,
    `U{LastStopID}Z*` → `stop_name`).
 4. Zpoždění mimo −30 až 120 min se označí jako neplatné.
-5. Platné průjezdy se agregují po linkách, dnech, hodinách a typech dne.
+5. Platné průjezdy se za každý den sečtou do histogramu: typ vozidla × linka × hodina × zpoždění v celých minutách
+   → počet. Z histogramů všech dní se spočítají souhrny (průměr, medián, 90. percentil, podíl ≥ 3 min) přesně,
+   bez nutnosti držet všechny průjezdy.
 
 Ve zdroji je i živý proud poloh (WebSocket `wss://gis.brno.cz/geoevent/ws/services/Kordis_stream/StreamServer/subscribe`,
 stejné atributy, hlášení každého vozidla po 30 s) a GTFS Realtime (`https://kordis-jmk.cz/gtfs/gtfsReal.dat`,

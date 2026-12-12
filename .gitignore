@@ -4,3 +4,8 @@ __pycache__/
 
 # denní data (surová, GTFS, průjezdy) jsou velká, leží ve složce dat (NAS), ne v repu
 /data/
+# web a přehled kontrol se sestavují (web.py, kontrola.py)
+_site/
+/vystup/kontrola.html
+/vystup/kontrola_stav.txt
+.claude/
