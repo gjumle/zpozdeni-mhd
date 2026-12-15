@@ -128,6 +128,7 @@ a pro jistotu znovu odpoledne):
 
 Archiv drží jen 7 dní, takže **výpadek workflow do týdne nevadí**: další běh chybějící dny doplní.
 Když stahování nebo zpracování selže, workflow založí (nebo doplní) **issue** se štítkem `vypadek-sberu`.
+Po dalším úspěšném běhu se issue samo zavře.
 Na úplnost dnů a výpadky v průběhu dne upozorní [přehled kontrol](https://gjumle.github.io/zpozdeni_mhd/kontrola.html).
 
 **Lokálně** (Python 3.12+):

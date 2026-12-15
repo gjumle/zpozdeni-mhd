@@ -45,6 +45,15 @@ def log(slozka: Path, zprava: str) -> None:
         pass  # log nesmí shodit stahování (např. plný disk se ozve jinde)
 
 
+def popis_odpovedi(soubor: Path, typ: str, ocekavano: str) -> str:
+    """Co zdroj vrátil místo ZIPu: typ, velikost a začátek obsahu (pro log a issue)."""
+    with open(soubor, "rb") as f:
+        zacatek = f.read(200)
+    text = " ".join(zacatek.decode("utf-8", "replace").split()).replace("`", "'")
+    return (f"typ {typ or 'neuveden'}, staženo {soubor.stat().st_size} B"
+            f" (ohlášeno {ocekavano or 'neuvedeno'}), začátek: {text!r}")
+
+
 def stahni(url: str, cil: Path, slozka: Path) -> None:
     """Stáhne url do souboru cil, opakuje při výpadku sítě nebo zdroje."""
     prodleva = PRODLEVA
@@ -58,7 +67,8 @@ def stahni(url: str, cil: Path, slozka: Path) -> None:
                         break
                     f.write(blok)
             if not zipfile.is_zipfile(cil):
-                raise ValueError("stažený soubor není ZIP (zdroj vrátil chybovou stránku?)")
+                raise ValueError("stažený soubor není ZIP: " + popis_odpovedi(
+                    cil, r.headers.get("Content-Type"), r.headers.get("Content-Length")))
             return
         except Exception as e:  # noqa: BLE001 – chceme přežít cokoli ze sítě
             log(slozka, f"pokus {pokus}/{POKUSY} o {url} selhal: {e}")
