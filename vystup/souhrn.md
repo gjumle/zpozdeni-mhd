@@ -1,16 +1,16 @@
-# Souhrn zpoždění – 2026-12-04 až 2026-12-13
+# Souhrn zpoždění – 2026-12-04 až 2026-12-14
 
-Vytvořeno skriptem `zpracuj_data.py` ze 10 dní. Jednotkou je **průjezd vozidla zastávkou** (zpoždění hlášené při odjezdu z poslední zastávky), zpoždění v celých minutách, „zpožděný“ = aspoň 3 min.
+Vytvořeno skriptem `zpracuj_data.py` ze 11 dní. Jednotkou je **průjezd vozidla zastávkou** (zpoždění hlášené při odjezdu z poslední zastávky), zpoždění v celých minutách, „zpožděný“ = aspoň 3 min.
 
 ## Podle typu vozidla
 
 | typ_vozidla | pruchodu | prumer_min | median_min | p90_min | podil_nad_3_min |
 |---|---|---|---|---|---|
-| tramvaj | 587803 | 0.96 | 0 | 3 | 11.4% |
-| trolejbus | 297384 | 1.15 | 1 | 3 | 13.6% |
-| autobus MHD | 719252 | 1.64 | 1 | 4 | 20.9% |
-| regionální autobus | 904908 | 1.66 | 1 | 4 | 22.9% |
-| vlak | 93318 | 1.86 | 0 | 5 | 20.2% |
+| tramvaj | 658757 | 0.97 | 0 | 3 | 11.6% |
+| trolejbus | 332442 | 1.15 | 1 | 3 | 13.7% |
+| autobus MHD | 800940 | 1.63 | 1 | 4 | 20.7% |
+| regionální autobus | 1028516 | 1.64 | 1 | 4 | 22.7% |
+| vlak | 103563 | 1.91 | 1 | 5 | 20.6% |
 
 ## Brněnská MHD – průměrné zpoždění podle hodiny (pracovní dny)
 
@@ -18,65 +18,65 @@ Hodiny s méně než 200 průjezdy jsou prázdné.
 
 | hodina | tramvaj | trolejbus | autobus MHD |
 |---:|---:|---:|---:|
-| 0 |  |  | 1.07 |
-| 1 |  |  | 0.86 |
-| 2 |  |  | 0.75 |
-| 3 |  |  | 0.94 |
-| 4 | 0.23 | 0.19 | 1.15 |
-| 5 | 0.61 | 0.53 | 1.15 |
-| 6 | 0.73 | 0.70 | 0.97 |
-| 7 | 1.14 | 1.44 | 1.72 |
-| 8 | 1.16 | 1.82 | 2.01 |
-| 9 | 0.91 | 0.92 | 1.10 |
-| 10 | 0.89 | 0.79 | 1.13 |
-| 11 | 0.83 | 0.78 | 1.12 |
-| 12 | 0.92 | 0.84 | 1.33 |
-| 13 | 1.03 | 1.03 | 1.73 |
-| 14 | 1.18 | 1.50 | 2.30 |
-| 15 | 1.34 | 2.20 | 3.81 |
-| 16 | 1.53 | 2.39 | 4.29 |
-| 17 | 1.46 | 1.76 | 2.64 |
-| 18 | 1.14 | 1.28 | 1.39 |
-| 19 | 0.97 | 1.01 | 1.56 |
-| 20 | 0.79 | 0.85 | 1.02 |
-| 21 | 0.84 | 1.25 | 1.15 |
-| 22 | 0.59 | 0.89 | 1.11 |
-| 23 | 0.64 | 0.63 | 1.70 |
+| 0 |  |  | 1.02 |
+| 1 |  |  | 0.85 |
+| 2 |  |  | 0.72 |
+| 3 |  |  | 0.92 |
+| 4 | 0.23 | 0.20 | 1.14 |
+| 5 | 0.60 | 0.53 | 1.14 |
+| 6 | 0.72 | 0.70 | 0.96 |
+| 7 | 1.12 | 1.48 | 1.76 |
+| 8 | 1.16 | 1.92 | 2.09 |
+| 9 | 1.00 | 0.93 | 1.13 |
+| 10 | 0.87 | 0.79 | 1.08 |
+| 11 | 0.80 | 0.78 | 1.09 |
+| 12 | 0.89 | 0.84 | 1.28 |
+| 13 | 1.00 | 1.01 | 1.65 |
+| 14 | 1.18 | 1.47 | 2.22 |
+| 15 | 1.35 | 2.14 | 3.65 |
+| 16 | 1.52 | 2.31 | 4.06 |
+| 17 | 1.49 | 1.66 | 2.50 |
+| 18 | 1.14 | 1.24 | 1.33 |
+| 19 | 0.97 | 0.97 | 1.50 |
+| 20 | 0.78 | 0.81 | 1.01 |
+| 21 | 0.84 | 1.19 | 1.14 |
+| 22 | 0.59 | 0.84 | 1.08 |
+| 23 | 0.82 | 0.58 | 1.74 |
 
 ## Brněnská MHD – nejvíc zpožděné linky (aspoň 500 průjezdů)
 
 | typ_vozidla | linka | pruchodu | prumer_min | p90_min | podil_nad_3_min |
 |---|---|---|---|---|---|
-| autobus MHD | E50 | 6958 | 3.89 | 10 | 35.8% |
-| tramvaj | H4 | 637 | 2.91 | 13 | 20.7% |
-| autobus MHD | 84 | 38071 | 2.79 | 8 | 33.3% |
-| autobus MHD | 69 | 22888 | 2.63 | 8 | 31.7% |
-| autobus MHD | 67 | 41667 | 2.59 | 7 | 37.1% |
-| autobus MHD | 49 | 31451 | 2.48 | 6 | 35.1% |
-| autobus MHD | 44 | 39026 | 2.38 | 6 | 32.5% |
-| autobus MHD | 47 | 4188 | 2.09 | 5 | 31.5% |
-| autobus MHD | N95 | 8039 | 1.98 | 5 | 30.9% |
-| autobus MHD | 77 | 16471 | 1.96 | 5 | 24.0% |
-| autobus MHD | 211 | 1563 | 1.86 | 4 | 13.9% |
-| autobus MHD | N98 | 12076 | 1.84 | 4 | 28.1% |
-| autobus MHD | N93 | 12148 | 1.83 | 4 | 28.0% |
-| autobus MHD | 50 | 33842 | 1.81 | 4 | 15.2% |
-| autobus MHD | 600 | 3967 | 1.69 | 4 | 20.7% |
+| autobus MHD | E50 | 8094 | 3.69 | 9 | 34.6% |
+| tramvaj | H4 | 693 | 2.9 | 13 | 20.9% |
+| autobus MHD | 84 | 42378 | 2.74 | 8 | 33.2% |
+| autobus MHD | 69 | 25532 | 2.61 | 8 | 32.0% |
+| autobus MHD | 67 | 46087 | 2.59 | 7 | 37.3% |
+| autobus MHD | 49 | 35264 | 2.44 | 6 | 34.8% |
+| autobus MHD | 44 | 43335 | 2.38 | 6 | 32.4% |
+| autobus MHD | 47 | 4893 | 2.1 | 5 | 31.8% |
+| autobus MHD | N95 | 8718 | 1.96 | 4 | 30.3% |
+| autobus MHD | 77 | 18772 | 1.95 | 5 | 24.0% |
+| autobus MHD | 211 | 1821 | 1.86 | 4 | 13.7% |
+| autobus MHD | N93 | 13180 | 1.79 | 4 | 27.2% |
+| autobus MHD | N98 | 13134 | 1.79 | 4 | 27.2% |
+| autobus MHD | 50 | 37506 | 1.76 | 4 | 15.3% |
+| autobus MHD | 40 | 17891 | 1.68 | 4 | 23.0% |
 
 ## Brněnská MHD – nejpřesnější linky (aspoň 500 průjezdů)
 
 | typ_vozidla | linka | pruchodu | prumer_min | p90_min | podil_nad_3_min |
 |---|---|---|---|---|---|
-| trolejbus | 35 | 3995 | 0.33 | 1 | 0.7% |
-| autobus MHD | 66 | 2454 | 0.35 | 1 | 3.2% |
-| autobus MHD | 302 | 783 | 0.42 | 1 | 3.7% |
+| trolejbus | 35 | 4561 | 0.33 | 1 | 0.7% |
+| autobus MHD | 66 | 2867 | 0.35 | 1 | 3.0% |
+| autobus MHD | 302 | 864 | 0.41 | 1 | 3.6% |
 | tramvaj | 181 | 2516 | 0.45 | 2 | 5.0% |
-| trolejbus | 39 | 8672 | 0.48 | 1 | 4.1% |
-| trolejbus | 32 | 10580 | 0.49 | 1 | 2.4% |
+| trolejbus | 39 | 9521 | 0.47 | 1 | 4.0% |
+| trolejbus | 32 | 11880 | 0.49 | 1 | 2.3% |
 | autobus MHD | 36 | 574 | 0.55 | 2 | 3.8% |
-| autobus MHD | 54 | 10047 | 0.57 | 2 | 6.1% |
-| autobus MHD | 37 | 1564 | 0.58 | 2 | 3.5% |
-| tramvaj | 7 | 26695 | 0.62 | 2 | 6.4% |
+| autobus MHD | 37 | 1612 | 0.57 | 2 | 3.4% |
+| autobus MHD | 54 | 11201 | 0.58 | 2 | 6.2% |
+| tramvaj | 7 | 30199 | 0.65 | 2 | 6.7% |
 
 ## Pokrytí dnů
 
@@ -92,3 +92,4 @@ Hodiny s méně než 200 průjezdy jsou prázdné.
 | 2026-12-11 | pracovní den | 1769149 | 323097 | 1650 | 339 | 39 |
 | 2026-12-12 | sobota | 845196 | 166060 | 988 | 284 | 36 |
 | 2026-12-13 | neděle a svátek | 838655 | 165644 | 962 | 282 | 36 |
+| 2026-12-14 | pracovní den | 1758101 | 321627 | 1640 | 339 | 74 |
