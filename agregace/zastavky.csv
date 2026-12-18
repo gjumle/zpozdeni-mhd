@@ -187,7 +187,7 @@
 1293,Krematorium,49.172576,16.588324
 1296,Kristenova,49.22102,16.554302
 1297,Kroměřížská,49.178648,16.688698
-1298,Kronova,49.251012,16.587474
+1298,Kronova,49.25131,16.588597
 1300,Křehlíkova,49.174816,16.685206
 1301,Křídlovická,49.185293,16.60265
 1302,Křivánkovo náměstí,49.20703,16.487556
@@ -238,7 +238,7 @@
 1372,Masná,49.191155,16.625678
 1376,Medlánky,49.240507,16.5737
 1377,"Medlánky, škola",49.238314,16.578217
-1378,Mendlovo náměstí,49.190207,16.593794
+1378,Mendlovo náměstí,49.190221,16.59371
 1381,Merhautova,49.214925,16.627555
 1382,Mikulčická,49.178346,16.684273
 1383,Mikulovská,49.205906,16.665328
@@ -249,7 +249,7 @@
 1389,Modřická cihelna,49.137391,16.603426
 1391,Mokrá Hora,49.258258,16.593655
 1392,Molákova,49.212738,16.686949
-1393,Moravanská,49.143004,16.602295
+1393,Moravanská,49.14275,16.602546
 1396,Moravanské lány,49.149447,16.6014
 1397,Moravské náměstí,49.199416,16.608437
 1398,Mostecká,49.206952,16.627329
@@ -294,7 +294,7 @@
 1461,Ondrouškova,49.217593,16.517246
 1462,Optátova,49.20872,16.555587
 1463,Opuštěná,49.185561,16.613497
-1466,Ořechovská,49.156589,16.599733
+1466,Ořechovská,49.156838,16.599868
 1467,Ořešín,49.276464,16.606664
 1468,Ořešínská,49.273454,16.599796
 1472,Osová,49.169074,16.566732
@@ -870,7 +870,7 @@
 12632,"Žďárná, škola",49.468172,16.760707
 12633,"Boskovice, 17. listopadu",49.489357,16.66178
 12634,"Boskovice, Kaufland",49.49056,16.64198
-12635,"Boskovice, aut.st.",49.491583,16.653119
+12635,"Boskovice, aut.st.",49.491553,16.653046
 12636,"Boskovice, Boženy Němcové",49.493585,16.666403
 12637,"Boskovice, Gagarinova",49.484847,16.67519
 12638,"Boskovice, hřbitov",49.493698,16.677302
@@ -903,7 +903,7 @@
 12668,"Sebranice, horní zast.",49.498804,16.569252
 12669,"Sebranice, u pošty",49.496763,16.575395
 12671,"Skalice nad Svitavou, ACHP",49.482396,16.600133
-12676,"Skalice nad Svitavou, žel.st.",49.480321,16.608999
+12676,"Skalice nad Svitavou, žel.st.",49.480338,16.608951
 12679,"Svitávka, bytovky",49.509934,16.615209
 12680,"Svitávka, MŠ",49.50087,16.600844
 12681,"Svitávka, náměstí",49.502962,16.595599
@@ -1434,7 +1434,7 @@
 14231,"Rosice, Okrouhlík",49.200506,16.363225
 14232,"Rosice, Říčanská",49.185832,16.385114
 14233,"Rosice, STK",49.184718,16.40497
-14234,"Rosice, Těstárny",49.178804,16.384113
+14234,"Rosice, nádraží",49.178804,16.384113
 14235,"Rosice, Trávníky",49.183503,16.390776
 14237,"Tetčice, Neslovická",49.166335,16.401902
 14238,"Tetčice, žel. st.",49.172064,16.408677
@@ -1474,7 +1474,7 @@
 14331,"Zakřany, obecní úřad",49.170329,16.325743
 14332,"Zakřany, ZD",49.169187,16.319818
 14333,"Zbýšov, Anenská",49.148768,16.350715
-14334,"Zbýšov, internát",49.161908,16.344223
+14334,"Zbýšov, internát",49.161724,16.343861
 14335,"Zbýšov, Jednota",49.161319,16.342814
 14336,"Zbýšov, městský úřad",49.154662,16.349258
 14337,"Zbýšov, Poustka",49.158586,16.346868
@@ -1881,7 +1881,7 @@
 15445,"Hustopeče, Kaufland",48.949423,16.72459
 15500,Dolní Věstonice,48.888252,16.643496
 15501,Horní Věstonice,48.875874,16.624679
-15502,Klentnice,48.846778,16.64498
+15502,"Klentnice, střed",48.846778,16.64498
 15503,"Klentnice, rozcestí",48.851233,16.642915
 15504,"Klentnice, u rybníka",48.840853,16.642589
 15505,Pavlov,48.874271,16.67368
@@ -2003,7 +2003,7 @@
 15719,"Hlohovec, Tři Grácie",48.776933,16.78322
 15720,"Lednice, Apollo",48.785548,16.826424
 15721,"Lednice, hospodářské družstvo",48.8,16.791312
-15722,"Lednice, náměstí",48.800002,16.804153
+15722,"Lednice, autobusové nádraží",48.799148,16.800729
 15723,"Lednice, Nejdek",48.81246,16.775268
 15724,"Lednice, Nejdek, rozcestí",48.808814,16.771997
 15725,"Lednice, skleníky",48.804268,16.779102
@@ -2060,7 +2060,7 @@
 15793,"Mikulov, Dukelská",48.813408,16.646714
 15794,"Mikulov, Pod Kozím hrádkem",48.808983,16.636108
 15796,"Mikulov, Hliniště",48.813528,16.645689
-15797,"Mikulov, Gagarinova",48.813095,16.633689
+15797,"Mikulov, Gagarinova",48.813037,16.633489
 15798,"Mikulov, G-centrum",48.797645,16.627705
 15799,"Mikulov, Supermarket",48.805171,16.626893
 15800,"Valtice, bažantnice",48.75293,16.73886
@@ -2082,8 +2082,8 @@
 15816,"Kostice, váha",48.746172,16.924543
 15817,"Lanžhot, autobusové nádraží",48.725055,16.965827
 15819,"Lanžhot, Jednota",48.722446,16.95751
-15820,"Lanžhot, obchodní středisko",48.728959,16.963511
-15821,"Lanžhot, u mostu",48.729074,16.973123
+15820,"Lanžhot, Masarykova",48.728959,16.963511
+15821,"Lanžhot, hřbitov",48.728545,16.972637
 15822,"Tvrdonice, náměstí",48.760899,16.992788
 15824,"Tvrdonice, mateřská škola",48.764263,16.989576
 15825,"Tvrdonice, na konci",48.754648,16.98725
@@ -2094,7 +2094,7 @@
 15839,"Laa an der Thaya, Therme",48.723047,16.395582
 15843,"Hevlín, LAA BOMBA - SHOPPING CENTER",48.732097,16.38276
 15845,"Tvrdonice, Týnecká",48.764465,16.995481
-15846,"Lanžhot, Náměstí",48.724462,16.967588
+15846,"Lanžhot, Náměstí",48.724499,16.967671
 15901,"Falkenstein im Weinviertel, Marktplatz",48.720269,16.585181
 15902,"Poysbrunn, Hauptstraße 25",48.71964,16.627305
 15903,"Poysdorf, Dreifaltigkeitsplatz",48.668266,16.629496
@@ -2282,7 +2282,7 @@
 16448,"Žarošice, škola",49.039386,16.96151
 16449,Žarošice,49.040544,16.966948
 16450,"Žarošice, Zdravá Voda, osada",49.068145,16.951918
-16451,"Bučovice, zdravotní středisko",49.14811,17.005643
+16451,"Bučovice, zdravotní středisko",49.148186,17.005466
 16452,"Brumovice, obecní úřad",48.959188,16.896288
 16453,"Brumovice, škola",48.962954,16.896326
 16454,"Brumovice, železniční stanice",48.947198,16.905822
@@ -2642,7 +2642,7 @@
 18006,"Znojmo, Průmyslová, u lávky",48.852443,16.060748
 18007,"Znojmo, Průmyslová, KERAMIKA",48.850104,16.056776
 18008,"Znojmo, Vídeňská, Na Rejdišti",48.849914,16.054914
-18009,"Znojmo, autobusové nádraží",48.852133,16.057535
+18009,"Znojmo, nádraží",48.852133,16.057535
 18010,"Znojmo, nám.Komenského",48.856483,16.053275
 18011,"Znojmo, nám.Svobody, lázně",48.86064,16.049434
 18012,"Znojmo, Pražská, Kolonka",48.863001,16.042187
@@ -2674,7 +2674,7 @@
 18038,"Znojmo, Oblekovice, točna",48.8319,16.070448
 18039,"Znojmo, Oblekovice, Evropská",48.834996,16.068716
 18040,"Znojmo, Dukelská, u mostu",48.83768,16.066564
-18042,"Znojmo, Přímětická, U Sirotčince",48.86355,16.044114
+18042,"Znojmo, Přímětická, K Sirotčinci",48.86355,16.044114
 18043,"Znojmo, Přímětice, Slunečná",48.875345,16.039585
 18044,"Znojmo, Přímětice, Sklářská",48.878854,16.037465
 18045,"Znojmo, Přímětice, Křížový sklep",48.883705,16.035332
@@ -2922,9 +2922,9 @@
 18412,"Lančov, kaplička",48.906464,15.798889
 18415,"Podmyče, odd. Hájenka",48.884022,15.784155
 18416,"Podmyče, panelový dům",48.88737,15.78314
-18417,Starý Petřín,48.890046,15.73436
+18417,Starý Petřín,48.889967,15.734682
 18418,"Starý Petřín, Jazovice",48.897966,15.743681
-18419,"Starý Petřín, Nový Petřín",48.88329,15.76119
+18419,"Starý Petřín, Nový Petřín",48.883555,15.757468
 18420,"Starý Petřín, Nový Petřín, rozcestí",48.882357,15.75437
 18421,Šafov,48.866891,15.734742
 18422,"Biskupice-Pulkov, Biskupice",49.036053,16.011173
